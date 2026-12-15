@@ -9,13 +9,15 @@ const TITLES = {
   site: 'This site is blocked',
   game: 'No games right now',
   search: 'That search is blocked',
-  locked: 'Extensions are locked'
+  locked: 'Extensions are locked',
+  custom: 'You blocked this site'
 };
 const SUBS = {
   site: 'You chose to focus. Future you says thanks.',
   game: why ? `Detected: ${why}` : 'Games are blocked until your session ends.',
   search: 'Game searches are off until your session ends.',
-  locked: "You can't turn off Lockdown during a session."
+  locked: "You can't turn off Lockdown during a session.",
+  custom: "It's on your custom block list."
 };
 const QUOTES = [
   'Do the hard thing first.',

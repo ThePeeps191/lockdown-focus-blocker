@@ -42,8 +42,8 @@ function render() {
   $('idle').hidden = active;
   $('running').hidden = !active;
   $('status').textContent = active ? '' : 'Not running';
-  const n = (state.lists.sites || []).length, g = (state.lists.games || []).length;
-  $('counts').textContent = `${n} sites · ${g} game sites`;
+  const n = (state.lists.sites || []).length, g = (state.lists.games || []).length, c = (state.lists.custom || []).length;
+  $('counts').textContent = `${n} sites · ${g} games` + (c ? ` · ${c} custom` : '');
   $('editLists').textContent = active ? 'Add sites' : 'Edit block list';
 
   if (!active) {
@@ -101,8 +101,40 @@ document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click
   await refresh();
 }));
 
+function customMsg(text, ok) {
+  $('customMsg').textContent = text;
+  $('customMsg').className = 'small ' + (ok ? 'ok' : 'bad');
+}
+
+async function addCustom(url) {
+  const res = await send({ type: 'addCustom', url, wholeSite: true });
+  if (res.error) { customMsg(res.error, false); return; }
+  customMsg(`Blocked ${res.entry} completely.`, true);
+  $('customInput').value = '';
+  await refresh();
+  setupCurrentTab();
+}
+
+$('customForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if ($('customInput').value.trim()) addCustom($('customInput').value);
+});
+
+async function setupCurrentTab() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  let host = '';
+  try {
+    const u = new URL(tab && tab.url);
+    if (/^https?:$/.test(u.protocol)) host = u.hostname.replace(/^www\./, '');
+  } catch (_) {}
+  const already = host && (state.lists.custom || []).includes(host);
+  $('blockCurrent').hidden = !host || already;
+  $('blockCurrent').textContent = `+ Block ${host} (this tab)`;
+  $('blockCurrent').onclick = () => addCustom(host);
+}
+
 $('openExt').addEventListener('click', () => send({ type: 'openExtensionSettings' }));
 $('editLists').addEventListener('click', (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); });
 
 setMinutes(60);
-refresh();
+refresh().then(setupCurrentTab);

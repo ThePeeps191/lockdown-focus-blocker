@@ -14,6 +14,19 @@
     .actions { display: flex; gap: 10px; align-items: center; }
     .actions .btn-primary { width: auto; padding: 10px 22px; }
     #saved { color: var(--ok); }
+    .addrow { display: flex; gap: 8px; flex-wrap: wrap; }
+    .addrow input[type=text] { flex: 1; min-width: 240px; padding: 10px 12px; }
+    .addrow select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; }
+    .addrow .btn-primary { width: auto; padding: 10px 20px; }
+    #customList { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px; }
+    #customList li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px 8px 12px; margin: 0; }
+    #customList code { background: none; border: 0; padding: 0; font-size: 13.5px; }
+    .tag { font-size: 11px; color: var(--muted); margin-left: 8px; }
+    .rm { background: none; color: var(--muted); width: 30px; height: 30px; font-size: 18px; line-height: 1; }
+    .rm:hover:not(:disabled) { color: var(--accent-2); background: rgba(229,72,77,.12); }
+    .rm:disabled { opacity: .3; cursor: not-allowed; }
+    #customEmpty { margin: 0; }
+    #customMsg { min-height: 18px; }
     ul { margin: 6px 0 0; padding-left: 18px; }
     li { margin: 3px 0; }
   </style>
@@ -24,6 +37,23 @@
 
   <div id="activeNote" class="notice warn" hidden>
     <b>A session is running.</b> You can add sites now, but anything you remove stays blocked until the timer ends.
+  </div>
+
+  <div class="card">
+    <h2>Custom blocked URLs</h2>
+    <p class="muted small" style="margin:0">These are blocked completely. The site won't open, and nothing from it loads inside other pages
+      either (embeds, videos, images, scripts). Paste a full URL or just a domain.</p>
+    <form class="addrow" id="customForm">
+      <input type="text" id="customInput" placeholder="https://example.com/anything or example.com" autocomplete="off">
+      <select id="customScope" aria-label="What to block">
+        <option value="site">Whole site</option>
+        <option value="path">Only this page and below</option>
+      </select>
+      <button class="btn-primary" type="submit">Block</button>
+    </form>
+    <div id="customMsg" class="small"></div>
+    <ul id="customList"></ul>
+    <p id="customEmpty" class="muted small">No custom URLs yet.</p>
   </div>
 
   <p class="muted" style="margin:0">One per line. Use a domain like <code>reddit.com</code> (also blocks every subdomain),
@@ -68,7 +98,7 @@
       <li>The <code>chrome://extensions</code> page is blocked, so you can't turn Lockdown off there.</li>
       <li>Changing your computer's clock doesn't work: the end time is checked against internet time.</li>
       <li>Incognito is covered, because a session won't start until “Allow in Incognito” is on.</li>
-      <li>Sites can only be added to the list, and the extra blocking can't be switched off.</li>
+      <li>Sites can only be added to the lists (including custom URLs), and the extra blocking can't be switched off.</li>
     </ul>
   </div>
 </main>

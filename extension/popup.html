@@ -17,6 +17,14 @@
     .extend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
     .err { color: var(--accent-2); font-size: 13px; text-align: center; }
+    .quick { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .quick .row { display: flex; gap: 6px; }
+    .quick input { flex: 1; padding: 8px 10px; min-width: 0; }
+    .quick .btn-ghost { white-space: nowrap; }
+    .linkish { background: none; color: var(--accent-2); padding: 0; text-align: left; font-size: 12px; }
+    .linkish:hover { text-decoration: underline; }
+    #customMsg { min-height: 16px; }
+    #customMsg.ok { color: var(--ok); } #customMsg.bad { color: var(--accent-2); }
     .lock { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent-2); font-weight: 700; }
   </style>
 </head>
@@ -75,6 +83,16 @@
       <button class="btn-ghost" data-add="60">+1h</button>
     </div>
     <div class="small muted">There's no pause button. That's the point.</div>
+  </section>
+
+  <section class="quick">
+    <div class="small muted">Block a site completely</div>
+    <form class="row" id="customForm">
+      <input id="customInput" placeholder="e.g. example.com or a full URL" autocomplete="off">
+      <button class="btn-ghost" type="submit">Block</button>
+    </form>
+    <button class="linkish" id="blockCurrent" hidden></button>
+    <div id="customMsg" class="small"></div>
   </section>
 
   <footer>

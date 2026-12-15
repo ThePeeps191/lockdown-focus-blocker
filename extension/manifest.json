@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lockdown – Focus Blocker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Block distracting sites and games for a set time. No pause button.",
   "permissions": ["storage", "alarms", "declarativeNetRequest", "tabs", "notifications"],
   "host_permissions": ["<all_urls>"],

@@ -16,7 +16,7 @@ async function load() {
   const d = await chrome.storage.local.get(['session', 'lists', 'settings', 'timeOffset', 'lastVerify']);
   return {
     session: d.session || { active: false },
-    lists: d.lists || { sites: DEFAULT_SITES, games: DEFAULT_GAME_SITES },
+    lists: { sites: DEFAULT_SITES, games: DEFAULT_GAME_SITES, custom: [], ...(d.lists || {}) },
     settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
     timeOffset: d.timeOffset || 0,
     lastVerify: d.lastVerify || 0
@@ -73,6 +73,20 @@ export function cleanList(arr) {
   return [...new Set((arr || []).map(normalize).filter((e) => /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s]*)?$/.test(e)))];
 }
 
+// Turn whatever was typed ("https://www.site.com/a/b?x=1", "site.com") into a list entry.
+function toCustomEntry(input, wholeSite) {
+  let raw = String(input || '').trim();
+  if (!raw) return null;
+  if (!/^[a-z]+:\/\//i.test(raw)) raw = 'https://' + raw;
+  let u;
+  try { u = new URL(raw); } catch (_) { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  const path = u.pathname.replace(/\/+$/, '');
+  const entry = wholeSite || !path ? host : host + path.toLowerCase();
+  return cleanList([entry])[0] || null;
+}
+
 async function supportedSearchPatterns() {
   // Chrome's regex engine has a size limit per rule, so build small chunks and verify each.
   const out = [];
@@ -104,7 +118,10 @@ function getCompiledSearch() {
 async function buildRules(lists, settings) {
   let id = 1;
   const rules = [];
-  const group = (entries, reason) => {
+  const group = (entries, reason, everything) => {
+    // "everything": also block every resource the site serves inside other pages
+    // (frames, scripts, images, media, requests), not just frames.
+    const sub = everything ? { excludedResourceTypes: ['main_frame'] } : { resourceTypes: ['sub_frame'] };
     const domains = entries.filter((e) => !e.includes('/'));
     const paths = entries.filter((e) => e.includes('/'));
     if (domains.length) {
@@ -115,7 +132,7 @@ async function buildRules(lists, settings) {
       });
       rules.push({
         id: id++, priority: 1, action: { type: 'block' },
-        condition: { requestDomains: domains, resourceTypes: ['sub_frame'] }
+        condition: { requestDomains: domains, ...sub }
       });
     }
     for (const p of paths) {
@@ -126,10 +143,11 @@ async function buildRules(lists, settings) {
       });
       rules.push({
         id: id++, priority: 1, action: { type: 'block' },
-        condition: { urlFilter: '||' + p, isUrlFilterCaseSensitive: false, resourceTypes: ['sub_frame'] }
+        condition: { urlFilter: '||' + p, isUrlFilterCaseSensitive: false, ...sub }
       });
     }
   };
+  group(cleanList(lists.custom), 'custom', true);
   group(cleanList(lists.sites), 'site');
   group(cleanList(lists.games), 'game');
   if (settings.searchFilter) {
@@ -191,6 +209,7 @@ function reasonFor(url, st) {
   let u;
   try { u = new URL(url); } catch (_) { return null; }
   if (!/^https?:$/.test(u.protocol)) return null;
+  if (matchesList(u, st.lists.custom || [])) return 'custom';
   if (matchesList(u, st.lists.sites)) return 'site';
   if (matchesList(u, st.lists.games)) return 'game';
   if (st.settings.searchFilter && getCompiledSearch().some((r) => r.test(url))) return 'search';
@@ -331,9 +350,10 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   if (changes.lists && g.guardLists) {
     const merged = {
       sites: cleanList([...(g.guardLists.sites || []), ...(st.lists.sites || [])]),
-      games: cleanList([...(g.guardLists.games || []), ...(st.lists.games || [])])
+      games: cleanList([...(g.guardLists.games || []), ...(st.lists.games || [])]),
+      custom: cleanList([...(g.guardLists.custom || []), ...(st.lists.custom || [])])
     };
-    const lost = merged.sites.length !== cleanList(st.lists.sites).length || merged.games.length !== cleanList(st.lists.games).length;
+    const lost = ['sites', 'games', 'custom'].some((k) => merged[k].length !== cleanList(st.lists[k] || []).length);
     await chrome.storage.session.set({ guardLists: merged });
     if (lost) await chrome.storage.local.set({ lists: merged });
   }
@@ -360,7 +380,7 @@ chrome.alarms.onAlarm.addListener((a) => { if (a.name === ALARM) tick(); });
 
 async function init(details) {
   const d = await chrome.storage.local.get(['lists', 'settings']);
-  if (!d.lists) await chrome.storage.local.set({ lists: { sites: DEFAULT_SITES, games: DEFAULT_GAME_SITES } });
+  if (!d.lists) await chrome.storage.local.set({ lists: { sites: DEFAULT_SITES, games: DEFAULT_GAME_SITES, custom: [] } });
   if (!d.settings) await chrome.storage.local.set({ settings: DEFAULT_SETTINGS });
   const alarm = await chrome.alarms.get(ALARM);
   if (!alarm) await chrome.alarms.create(ALARM, { periodInMinutes: 0.5 });
@@ -401,31 +421,59 @@ async function handle(msg, sender) {
     case 'saveLists': {
       const st = await load();
       let sites = cleanList(msg.sites), games = cleanList(msg.games);
+      let custom = cleanList(msg.custom !== undefined ? msg.custom : st.lists.custom);
       let settings = { ...DEFAULT_SETTINGS, ...(msg.settings || {}) };
       let removalsIgnored = false;
       if (isActive(st)) {
         const before = cleanList(st.lists.sites).length + cleanList(st.lists.games).length;
         sites = cleanList([...st.lists.sites, ...sites]);
         games = cleanList([...st.lists.games, ...games]);
+        custom = cleanList([...(st.lists.custom || []), ...custom]);
         removalsIgnored = cleanList(msg.sites).length + cleanList(msg.games).length < before;
         settings = {
           gameDetection: st.settings.gameDetection || settings.gameDetection,
           searchFilter: st.settings.searchFilter || settings.searchFilter
         };
-        await chrome.storage.session.set({ guardLists: { sites, games }, guardSettings: settings });
+        await chrome.storage.session.set({ guardLists: { sites, games, custom }, guardSettings: settings });
       }
-      await chrome.storage.local.set({ lists: { sites, games }, settings });
+      await chrome.storage.local.set({ lists: { sites, games, custom }, settings });
       if (isActive(st)) {
         const fresh = await load();
         await applyRules(true, fresh.lists, fresh.settings);
         await sweepTabs(fresh);
       }
-      return { ok: true, lists: { sites, games }, settings, removalsIgnored, active: isActive(st) };
+      return { ok: true, lists: { sites, games, custom }, settings, removalsIgnored, active: isActive(st) };
+    }
+    case 'addCustom': {
+      const st = await load();
+      const entry = toCustomEntry(msg.url, msg.wholeSite !== false);
+      if (!entry) return { error: "That doesn't look like a website address." };
+      const custom = cleanList([...(st.lists.custom || []), entry]);
+      const lists = { ...st.lists, custom };
+      if (isActive(st)) {
+        const g = await chrome.storage.session.get('guardLists');
+        await chrome.storage.session.set({ guardLists: { ...(g.guardLists || st.lists), custom } });
+      }
+      await chrome.storage.local.set({ lists });
+      if (isActive(st)) {
+        const fresh = await load();
+        await applyRules(true, fresh.lists, fresh.settings);
+        await sweepTabs(fresh);
+      }
+      return { ok: true, entry, custom };
+    }
+    case 'removeCustom': {
+      const st = await load();
+      if (isActive(st)) return { error: "Can't remove sites during a session. You can only add." };
+      const target = normalize(msg.entry);
+      const custom = cleanList(st.lists.custom || []).filter((e) => e !== target);
+      await chrome.storage.local.set({ lists: { ...st.lists, custom } });
+      return { ok: true, custom };
     }
     case 'resetDefaults': {
       const st = await load();
       if (isActive(st)) return { error: 'Locked during a session.' };
-      await chrome.storage.local.set({ lists: { sites: DEFAULT_SITES, games: DEFAULT_GAME_SITES }, settings: DEFAULT_SETTINGS });
+      await chrome.storage.local.set({ lists: { sites: DEFAULT_SITES, games: DEFAULT_GAME_SITES, custom: st.lists.custom || [] }, settings: DEFAULT_SETTINGS });
       return { ok: true };
     }
     case 'gameDetected': {
