@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lockdown</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { width: 340px; }
+    main { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    .duration { text-align: center; padding: 6px 0 2px; }
+    .duration .timer { font-size: 40px; }
+    .custom { display: flex; gap: 8px; align-items: center; justify-content: center; }
+    .custom input { width: 64px; padding: 7px 8px; text-align: center; }
+    .running { text-align: center; display: flex; flex-direction: column; gap: 10px; }
+    .running .timer { font-size: 46px; line-height: 1; margin-top: 4px; }
+    .extend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
+    .err { color: var(--accent-2); font-size: 13px; text-align: center; }
+    .lock { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent-2); font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><img src="icons/icon48.png" alt=""><h1>Lockdown</h1></div>
+    <span id="status" class="small muted"></span>
+  </header>
+
+  <section id="idle" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="duration">
+        <div class="small muted">Lock in for</div>
+        <div class="timer" id="durLabel">1h 00m</div>
+      </div>
+      <div class="chips" id="presets">
+        <button class="chip" data-m="30">30m</button>
+        <button class="chip on" data-m="60">1h</button>
+        <button class="chip" data-m="120">2h</button>
+        <button class="chip" data-m="180">3h</button>
+        <button class="chip" data-m="240">4h</button>
+        <button class="chip" data-m="360">6h</button>
+        <button class="chip" data-m="480">8h</button>
+        <button class="chip" data-m="600">10h</button>
+      </div>
+      <div class="custom">
+        <span class="small muted">Custom</span>
+        <input id="hours" type="number" min="0" max="24" value="1" aria-label="Hours"><span class="small muted">h</span>
+        <input id="mins" type="number" min="0" max="59" value="0" aria-label="Minutes"><span class="small muted">m</span>
+      </div>
+
+      <div id="incogWarn" class="notice warn" hidden>
+        <b>One setup step first:</b> turn on <b>“Allow in Incognito”</b> so you can't just open an incognito window to get around the block.
+        <div style="margin-top:8px"><button class="btn-ghost" id="openExt">Open extension settings</button></div>
+      </div>
+
+      <label class="switch small">
+        <input type="checkbox" id="confirm">
+        <span>I understand that once I start, I <b>can't pause, stop, or shorten</b> this. I can only add more time.</span>
+      </label>
+      <button class="btn-primary" id="start" disabled>Start lockdown</button>
+      <div id="err" class="err" hidden></div>
+    </div>
+  </section>
+
+  <section id="running" class="running" hidden>
+    <div class="lock">Locked in</div>
+    <div class="timer" id="remaining">--:--:--</div>
+    <div class="small muted" id="endsAt"></div>
+    <div class="bar"><div id="progress"></div></div>
+    <div class="small muted" style="margin-top:4px">Want to keep going? Add time:</div>
+    <div class="extend">
+      <button class="btn-ghost" data-add="15">+15m</button>
+      <button class="btn-ghost" data-add="30">+30m</button>
+      <button class="btn-ghost" data-add="60">+1h</button>
+    </div>
+    <div class="small muted">There's no pause button. That's the point.</div>
+  </section>
+
+  <footer>
+    <span class="small muted" id="counts"></span>
+    <a href="#" id="editLists" class="small">Edit block list</a>
+  </footer>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

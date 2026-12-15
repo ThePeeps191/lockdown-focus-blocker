@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blocked – Lockdown</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html, body { height: 100%; }
+    body { display: grid; place-items: center; background: radial-gradient(1200px 600px at 50% -10%, #2a1417 0%, var(--bg) 60%); }
+    .wrap { text-align: center; max-width: 520px; padding: 24px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    img { width: 64px; height: 64px; }
+    h1 { margin: 0; font-size: 26px; }
+    .timer { font-size: 64px; line-height: 1; }
+    .bar { width: 320px; }
+    .site { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); word-break: break-all; max-width: 480px; }
+    .quote { color: var(--muted); font-style: italic; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <img src="icons/icon128.png" alt="">
+    <h1 id="title">This site is blocked</h1>
+    <div class="muted" id="sub"></div>
+    <div class="timer" id="remaining">--:--:--</div>
+    <div class="bar"><div id="progress"></div></div>
+    <div class="site" id="site"></div>
+    <div class="quote" id="quote"></div>
+  </div>
+<script src="blocked.js"></script>
+</body>
+</html>

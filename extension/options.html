@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lockdown – Block list</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 880px; margin: 0 auto; padding: 36px 24px 60px; display: flex; flex-direction: column; gap: 20px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card h2 { margin: 0; font-size: 15px; }
+    textarea { width: 100%; min-height: 340px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; resize: vertical; }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    .actions .btn-primary { width: auto; padding: 10px 22px; }
+    #saved { color: var(--ok); }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin: 3px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="icons/icon48.png" alt=""><h1>Lockdown — block list</h1></div>
+
+  <div id="activeNote" class="notice warn" hidden>
+    <b>A session is running.</b> You can add sites now, but anything you remove stays blocked until the timer ends.
+  </div>
+
+  <p class="muted" style="margin:0">One per line. Use a domain like <code>reddit.com</code> (also blocks every subdomain),
+    or a domain plus path like <code>nytimes.com/games</code> to block just one section of a site.</p>
+
+  <div class="cols">
+    <div class="card">
+      <h2>Distracting sites</h2>
+      <textarea id="sites" spellcheck="false"></textarea>
+    </div>
+    <div class="card">
+      <h2>Game sites</h2>
+      <textarea id="games" spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Extra blocking</h2>
+    <label class="switch">
+      <input type="checkbox" id="gameDetection">
+      <span><b>Detect games on any site.</b> Scans pages for game engines (Unity, Flash, Construct, emulators…),
+        game ad networks, and "unblocked games" sites. Blocks games on Google Sites, GitHub Pages, Netlify and similar
+        without blocking those platforms entirely.</span>
+    </label>
+    <label class="switch">
+      <input type="checkbox" id="searchFilter">
+      <span><b>Block game searches.</b> Blocks searches like "unblocked games", "snake game", "solitaire" or "retro bowl"
+        on Google, Bing, DuckDuckGo, Yahoo and Brave. This also stops Google's built-in search games.</span>
+    </label>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" id="save">Save</button>
+    <button class="btn-ghost" id="reset">Reset to defaults</button>
+    <span id="saved" class="small"></span>
+  </div>
+
+  <div class="card">
+    <h2>What's locked during a session</h2>
+    <ul class="muted small">
+      <li>The timer can't be paused, stopped or shortened. You can only add time.</li>
+      <li>The <code>chrome://extensions</code> page is blocked, so you can't turn Lockdown off there.</li>
+      <li>Changing your computer's clock doesn't work: the end time is checked against internet time.</li>
+      <li>Incognito is covered, because a session won't start until “Allow in Incognito” is on.</li>
+      <li>Sites can only be added to the list, and the extra blocking can't be switched off.</li>
+    </ul>
+  </div>
+</main>
+<script src="options.js"></script>
+</body>
+</html>
