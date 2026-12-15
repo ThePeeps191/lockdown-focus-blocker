@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lockdown – Focus Blocker for Chrome</title>
+  <meta name="description" content="A Chrome extension that blocks distracting sites and browser games for a set time. No pause button.">
+  <link rel="icon" href="assets/icon.png">
+  <style>
+    :root { --bg:#0e0f13; --panel:#171920; --panel-2:#1f222b; --line:#2a2e39; --text:#eceef3; --muted:#8b91a1; --accent:#e5484d; --accent-2:#ff6b6f; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.55; }
+    a { color: var(--accent-2); }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    nav { display:flex; justify-content:space-between; align-items:center; padding: 22px 0; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; color:var(--text); text-decoration:none; }
+    .brand img { width:30px; height:30px; }
+    nav .links a { color: var(--muted); text-decoration:none; margin-left: 22px; font-size:14px; }
+    nav .links a:hover { color: var(--text); }
+
+    .hero { display:grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items:center; padding: 56px 0 80px; }
+    .eyebrow { color: var(--accent-2); font-weight:700; letter-spacing:1.6px; text-transform:uppercase; font-size:12px; }
+    h1 { font-size: clamp(38px, 6vw, 62px); line-height:1.02; letter-spacing:-1.5px; margin: 14px 0 18px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lead { color: var(--muted); font-size: 18px; max-width: 520px; margin: 0 0 30px; }
+    .cta { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding: 14px 22px; border-radius: 12px; font-weight: 650; text-decoration:none; font-size:15px; }
+    .btn-primary { background: var(--accent); color:#fff; box-shadow: 0 10px 30px -10px rgba(229,72,77,.6); }
+    .btn-primary:hover { background: var(--accent-2); }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border:1px solid var(--line); }
+    .small { font-size: 13px; color: var(--muted); }
+    .shot { position:relative; justify-self:center; }
+    .shot img { display:block; border-radius: 16px; border:1px solid var(--line); box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.02); }
+    .shot .main { width: 300px; }
+    .shot .float { position:absolute; width: 230px; right: -60px; bottom: -40px; }
+    .glow { position:absolute; inset:-60px; background: radial-gradient(closest-side, rgba(229,72,77,.22), transparent); z-index:-1; }
+
+    section { padding: 70px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 30px; letter-spacing:-.5px; margin: 0 0 10px; }
+    .sub { color: var(--muted); margin: 0 0 36px; max-width: 620px; }
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: var(--panel); border:1px solid var(--line); border-radius: 14px; padding: 22px; }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin:0; color: var(--muted); font-size: 14.5px; }
+    .num { width:30px; height:30px; border-radius:9px; background: rgba(229,72,77,.15); color: var(--accent-2); display:grid; place-items:center; font-weight:700; margin-bottom:12px; font-size:14px; }
+
+    ol.steps { list-style:none; padding:0; margin:0; display:grid; gap:12px; counter-reset: s; }
+    ol.steps li { counter-increment: s; background: var(--panel); border:1px solid var(--line); border-radius: 12px; padding: 16px 18px 16px 62px; position:relative; }
+    ol.steps li::before { content: counter(s); position:absolute; left:18px; top:14px; width:28px; height:28px; border-radius:8px; background: var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; }
+    code { background: var(--panel-2); border:1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+
+    .blocked img { width:100%; border-radius: 16px; border:1px solid var(--line); }
+    .two { display:grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items:center; }
+    ul.plain { padding-left: 18px; color: var(--muted); }
+    ul.plain li { margin: 6px 0; }
+    footer { border-top:1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+    @media (max-width: 860px) {
+      .hero, .two { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .shot .float { display:none; }
+      nav .links { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><img src="assets/icon.png" alt="">Lockdown</a>
+      <div class="links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/" id="repoLink">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Chrome extension · Free</div>
+        <h1>Set a timer.<br><em>No pause button.</em></h1>
+        <p class="lead">Lockdown blocks X, Reddit, Instagram, YouTube and browser games for as long as you choose, from 1 minute to 24 hours. Once it starts, you can't stop it.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="Lockdown.zip" download>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+            Download Lockdown.zip
+          </a>
+          <a class="btn btn-ghost" href="#install">How to install</a>
+        </div>
+        <p class="small" style="margin-top:14px">Works in Chrome, Edge, Brave and other Chromium browsers.</p>
+      </div>
+      <div class="shot">
+        <div class="glow"></div>
+        <img class="main" src="assets/popup-idle.png" alt="Lockdown popup for picking a session length">
+        <img class="float" src="assets/popup-running.png" alt="Lockdown popup showing a running countdown">
+      </div>
+    </header>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Built so you can't cheat</h2>
+      <p class="sub">Most blockers have an off switch you can hit in a weak moment. Lockdown closes the usual escape routes.</p>
+      <div class="grid">
+        <div class="card"><div class="num">1</div><h3>No pause, no stop</h3><p>Once a session starts, you can't pause, stop or shorten it. You can only add more time.</p></div>
+        <div class="card"><div class="num">2</div><h3>Catches games anywhere</h3><p>Detects Unity, Flash, Construct, emulators and "unblocked games" sites on Google Sites, GitHub Pages and Netlify, without blocking those platforms entirely.</p></div>
+        <div class="card"><div class="num">3</div><h3>Blocks game searches</h3><p>Searches like "unblocked games" or "snake game" are blocked on Google, Bing, DuckDuckGo, Yahoo and Brave. That covers Google's built-in games too.</p></div>
+        <div class="card"><div class="num">4</div><h3>Extensions page locked</h3><p><code>chrome://extensions</code> stays blocked during a session, so you can't switch Lockdown off.</p></div>
+        <div class="card"><div class="num">5</div><h3>Clock tricks don't work</h3><p>The end time is checked against internet time, so changing your computer's clock does nothing.</p></div>
+        <div class="card"><div class="num">6</div><h3>Incognito covered</h3><p>A session won't start until "Allow in Incognito" is on, so a private window can't be used to get around it.</p></div>
+      </div>
+      <p style="margin-top:22px"><a href="https://github.com/" id="repoLink3">See the full list of every blocked site, search and detection rule →</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap two blocked">
+      <div>
+        <h2>What you'll see instead</h2>
+        <p class="sub" style="margin-bottom:16px">A blocked page with your countdown, so you know exactly how long is left.</p>
+        <ul class="plain">
+          <li>About 20 distracting sites and 60 game sites blocked by default</li>
+          <li>Edit both lists any time, but during a session you can only add</li>
+          <li>Block a whole site (<code>reddit.com</code>) or one section (<code>nytimes.com/games</code>)</li>
+        </ul>
+      </div>
+      <img src="assets/blocked.png" alt="Lockdown blocked page showing a countdown">
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install in 2 minutes</h2>
+      <p class="sub">Lockdown isn't on the Chrome Web Store, so you load it yourself.</p>
+      <ol class="steps">
+        <li><a href="Lockdown.zip" download>Download Lockdown.zip</a> and unzip it somewhere you won't delete it.</li>
+        <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top right).</li>
+        <li>Click <b>Load unpacked</b> and choose the <code>lockdown</code> folder.</li>
+        <li>Click <b>Details</b> on Lockdown and turn on <b>Allow in Incognito</b>.</li>
+        <li>Pin it from the puzzle-piece menu, click the lock, pick a time and start.</li>
+      </ol>
+      <p class="small" style="margin-top:22px">Honest limits: a browser extension can't stop you from right-clicking its icon and choosing "Remove from Chrome", or from opening a different browser or Chrome's Guest window.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <footer>
+      <span>Lockdown – Focus Blocker</span>
+      <span>Source code in the <a href="https://github.com/" id="repoLink2"><code>extension</code> folder</a> of this repo.</span>
+    </footer>
+  </div>
+  <script>
+    // Point the GitHub links at this repo when served from <user>.github.io/<repo>/
+    (function () {
+      var m = location.hostname.match(/^([^.]+)\.github\.io$/);
+      if (!m) return;
+      var repo = location.pathname.split('/').filter(Boolean)[0];
+      var url = 'https://github.com/' + m[1] + (repo ? '/' + repo : '');
+      document.getElementById('repoLink').href = url;
+      document.getElementById('repoLink2').href = url + (repo ? '/tree/main/extension' : '');
+      document.getElementById('repoLink3').href = url + (repo ? '#everything-that-gets-blocked' : '');
+    })();
+  </script>
+</body>
+</html>
