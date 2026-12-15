@@ -16,7 +16,7 @@ A Chrome extension that blocks distracting sites and browser games for a set tim
 
 # Everything that gets blocked
 
-During a session, Lockdown blocks things in six ways:
+During a session, Lockdown blocks things in seven ways:
 
 | # | What | How |
 |---|------|-----|
@@ -26,6 +26,7 @@ During a session, Lockdown blocks things in six ways:
 | 4 | [Game searches](#4-game-searches) | Search keywords on Google, Bing, DuckDuckGo, Yahoo and Brave |
 | 5 | [Embedded games](#5-embedded-games) | Blocked sites shown inside other pages |
 | 6 | [Ways to turn it off](#6-ways-to-turn-it-off) | The extensions page, clock changes, incognito, editing settings |
+| 7 | [Your custom URLs](#7-custom-blocked-urls) | Any URL you add, blocked completely |
 
 A domain like `reddit.com` also blocks every subdomain (`www.`, `old.`, `m.` and so on). An entry with a path, like `nytimes.com/games`, blocks only that section of the site.
 
@@ -212,9 +213,26 @@ These are locked while a session is running:
 | Changing the computer's clock | The end time is checked against internet time (Google, Cloudflare, Microsoft, Apple). |
 | Using an incognito window | A session won't start until "Allow in Incognito" is on. |
 | Removing sites from the list | Removed sites stay blocked until the session ends. Adding sites still works. |
+| Removing a custom URL | The remove (×) button is locked until the session ends. |
 | Turning off game detection or search blocking | Not possible mid-session. |
 | Editing the extension's saved data | The session and lists are restored. |
 | Tabs that were already open | Every open tab is checked when the session starts. |
+
+## 7. Custom blocked URLs
+Add any URL yourself, from the popup (**Block a site completely**, or **+ Block this tab's site**) or from the options page. Paste a full URL or just a domain. `https://www.example.com/some/page?x=1` becomes `example.com`.
+
+| Option | Blocks |
+|--------|--------|
+| **Whole site** (default) | The domain and every subdomain |
+| **Only this page and below** | Just that path, like `wikipedia.org/wiki/cat` and anything under it |
+
+Custom URLs are blocked **completely**, which is stricter than the built-in lists:
+- The site won't open in a tab.
+- Nothing from it loads inside other pages either: frames, videos, images, scripts and background requests.
+
+You can add custom URLs any time, including during a session. You can only remove them (with the × button) when no session is running. Custom URLs are kept when you use **Reset to defaults**.
+
+---
 
 ### What it can't block
 A browser extension has limits:
